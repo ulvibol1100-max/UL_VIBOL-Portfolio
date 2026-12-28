@@ -1,4 +1,7 @@
 import { MotionConfig } from 'framer-motion';
+import { useEffect, useRef } from 'react';
+import { initAnalytics, trackPageView } from './analytics';
+import AnalyticsConsent from './components/AnalyticsConsent';
 import Nav, { ScrollToTopButton } from './components/Chrome';
 import About from './sections/About';
 import Contact from './sections/Contact';
@@ -10,10 +13,47 @@ import Projects from './sections/Projects';
 import Skills from './sections/Skills';
 
 export default function App() {
+  const lastSection = useRef('');
+
+  useEffect(() => {
+    let observer: IntersectionObserver | undefined;
+
+    const startTracking = () => {
+      if (localStorage.getItem('analytics-consent') !== 'accepted') return;
+      initAnalytics();
+      observer?.disconnect();
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+          if (visible && visible.target.id !== lastSection.current) {
+            lastSection.current = visible.target.id;
+            trackPageView(visible.target.id);
+          }
+        },
+        { rootMargin: '-35% 0px -55% 0px', threshold: [0.05, 0.25, 0.5] },
+      );
+
+      document
+        .querySelectorAll<HTMLElement>('main section[id]')
+        .forEach((section) => observer?.observe(section));
+    };
+
+    startTracking();
+    window.addEventListener('analytics-consent-updated', startTracking);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('analytics-consent-updated', startTracking);
+    };
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <Nav />
       <ScrollToTopButton />
+      <AnalyticsConsent />
       <main className="overflow-x-clip">
         <Hero />
         <About />
