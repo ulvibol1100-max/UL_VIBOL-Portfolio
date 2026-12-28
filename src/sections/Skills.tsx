@@ -48,10 +48,14 @@ export default function Skills() {
           {group.skills.map(([n], i) => (
             <li key={n}>
               <button
+                type="button"
+                aria-pressed={s === i}
                 onClick={() => setS(i)}
-                onMouseEnter={() => setS(i)}
-                onFocus={() => setS(i)}
-                className={`w-full border-2 border-black p-4 text-left transition-transform ${s === i ? 'bg-violet text-white -translate-x-1 -translate-y-1 shadow-[4px_4px_0_#18181b]' : 'bg-panel hover:bg-white'}`}
+                className={`w-full border-2 border-black p-4 text-left transition-all duration-200 ${
+                  s === i
+                    ? 'bg-violet text-white -translate-x-1 -translate-y-1 shadow-[4px_4px_0_#18181b]'
+                    : 'bg-panel hover:-translate-y-0.5 hover:bg-white'
+                }`}
               >
                 {n}
               </button>
