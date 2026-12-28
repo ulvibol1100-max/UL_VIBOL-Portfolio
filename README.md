@@ -22,7 +22,8 @@ A ready-made `dist/` is included. Opening `dist/index.html` by double-click will
 5. Run `npm run build` again.
 
 ## Structure
-    src/data        your text and contact details
-    src/sections    one file per page section
-    src/three       3D scenes
-    src/components  navigation, loader, cursor, previews
+    src/data                 portfolio content and profile details
+    src/sections             top-level page sections
+    src/components           shared UI, navigation and previews
+    src/hooks                reusable browser hooks
+    src/avatar               3D avatar scene and model creation

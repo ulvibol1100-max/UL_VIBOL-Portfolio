@@ -4,40 +4,50 @@ import Section from '../components/Section';
 import { contact } from '../data/profile';
 
 const channels = [
-  { name: 'Email', icon: AtSign, href: contact.email && `mailto:${contact.email}`, show: contact.email },
-  { name: 'LinkedIn', icon: Briefcase, href: contact.linkedin, show: contact.linkedin },
-  { name: 'GitHub', icon: GitBranch, href: contact.github, show: contact.github },
-  { name: 'Telegram', icon: Send, href: contact.telegram, show: contact.telegram },
+  { name: 'Email', icon: AtSign, href: contact.email ? `mailto:${contact.email}` : '', value: contact.email },
+  { name: 'LinkedIn', icon: Briefcase, href: contact.linkedin, value: contact.linkedin },
+  { name: 'GitHub', icon: GitBranch, href: contact.github, value: contact.github },
+  { name: 'Telegram', icon: Send, href: contact.telegram, value: contact.telegram },
 ];
 
 export default function Contact() {
   const [status, setStatus] = useState('');
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const d = new FormData(e.currentTarget);
-    const body = `${d.get('message')}\n\nFrom: ${d.get('name')} (${d.get('email')})`;
-    if (contact.email) {
-      location.href = `mailto:${contact.email}?subject=${encodeURIComponent(`Portfolio message from ${d.get('name')}`)}&body=${encodeURIComponent(body)}`;
-      setStatus('Your email app should open with the message ready to send.');
+  const [mailtoUrl, setMailtoUrl] = useState('');
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get('name') ?? '');
+    const email = String(formData.get('email') ?? '');
+    const message = String(formData.get('message') ?? '');
+    const body = `${message}\n\nFrom: ${name} (${email})`;
+
+    if (!contact.email) {
+      setMailtoUrl('');
+      setStatus('No email address has been added to this site yet.');
       return;
     }
-    try { await navigator.clipboard.writeText(body); setStatus('Message copied. No email address has been added to this site yet, so paste it into a chat or email to Vibol.'); }
-    catch { setStatus('Could not copy. Please select your message and copy it yourself.'); }
+
+    const url = `mailto:${contact.email}?subject=${encodeURIComponent(`Portfolio message from ${name}`)}&body=${encodeURIComponent(body)}`;
+    setMailtoUrl(url);
+    setStatus('Your email app should open. Review the message and press Send in that app; this website cannot send email by itself.');
+    window.location.href = url;
   };
+
   return (
     <Section id="contact" title="Have a Project or Technical Challenge?" intro="I'm always interested in connecting with people, discussing technology, learning new things, and exploring opportunities.">
       <div className="grid gap-10 border-t-2 border-black pt-6 lg:grid-cols-[.82fr_1.18fr]">
         <aside>
           <p className="max-w-sm text-xl font-semibold leading-snug">Available for IT support, technical troubleshooting, and project conversations.</p>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-            {channels.map(({ name, icon: Icon, href, show }) => (
+            {channels.map(({ name, icon: Icon, href, value }) => (
               <li key={name}>
                 {href ? (
                   <a href={href} target={name === 'Email' ? undefined : '_blank'} rel="noreferrer" className="group flex items-center gap-4 border-2 border-black bg-panel p-4 transition-transform hover:-translate-y-1 hover:shadow-[5px_5px_0_#18181b]">
                     <span className="grid size-9 shrink-0 place-items-center border border-black bg-[#D9FF57] text-[#18181b]"><Icon size={17} /></span>
                     <span className="min-w-0">
                       <span className="block text-xs font-bold uppercase tracking-[.14em]">{name}</span>
-                      <span className="block truncate text-sm text-muted">{show}</span>
+                      <span className="block truncate text-sm text-muted">{value}</span>
                     </span>
                     <span className="ml-auto text-lg" aria-hidden>↗</span>
                   </a>
@@ -51,7 +61,7 @@ export default function Contact() {
             ))}
           </ul>
         </aside>
-        <form onSubmit={submit} className="border-2 border-black bg-panel p-5 md:p-8">
+        <form onSubmit={handleSubmit} className="border-2 border-black bg-panel p-5 md:p-8">
           <div className="flex items-center justify-between border-b-2 border-black pb-4">
             <h3 className="font-display text-3xl font-black">Send a message</h3>
             <span className="font-mono text-xs text-muted">CONTACT / 01</span>
@@ -62,8 +72,11 @@ export default function Contact() {
           </div>
           <label className="mt-5 block text-sm font-semibold">Message<textarea name="message" required rows={7} className="field resize-y" /></label>
           <div className="mt-5 flex flex-wrap items-center gap-4">
-            <button className="btn btn-primary"><Send size={16} />{contact.email ? 'Send message' : 'Copy message'}</button>
-            <p role="status" className="text-sm text-violet">{status}</p>
+            <button type="submit" className="btn btn-primary"><Send size={16} />Send message</button>
+            <div role="status" className="max-w-md text-sm text-violet">
+              {status}
+              {mailtoUrl && <a className="mt-2 block underline" href={mailtoUrl}>If the email app did not open, click here to open it again.</a>}
+            </div>
           </div>
         </form>
       </div>
