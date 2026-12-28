@@ -16,7 +16,9 @@ export function useNear<T extends HTMLElement>(margin = '200px') {
   const ref = useRef<T>(null);
   const [near, set] = useState(false);
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => set(e.isIntersecting), { rootMargin: margin });
+    const io = new IntersectionObserver(([e]) => set(e.isIntersecting), {
+      rootMargin: margin,
+    });
     if (ref.current) io.observe(ref.current);
     return () => io.disconnect();
   }, [margin]);

@@ -1,5 +1,5 @@
 import { MotionConfig } from 'framer-motion';
-import Nav from './components/Chrome';
+import Nav, { ScrollToTopButton } from './components/Chrome';
 import About from './sections/About';
 import Contact from './sections/Contact';
 import Experience from './sections/Experience';
@@ -13,6 +13,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Nav />
+      <ScrollToTopButton />
       <main className="overflow-x-clip">
         <Hero />
         <About />
