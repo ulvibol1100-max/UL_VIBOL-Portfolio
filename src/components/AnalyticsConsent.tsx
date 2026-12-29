@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react';
-import { initAnalytics } from '../analytics';
+import { useState } from 'react';
 
 const consentKey = 'analytics-consent';
 
 export default function AnalyticsConsent() {
-  const [choice, setChoice] = useState(() => localStorage.getItem(consentKey));
-
-  useEffect(() => {
-    if (choice === 'accepted') initAnalytics();
-  }, [choice]);
+  const [choice, setChoice] = useState<'accepted' | 'declined' | null>(() => {
+    const storedChoice = localStorage.getItem(consentKey);
+    if (storedChoice === 'accepted' || storedChoice === 'declined') return storedChoice;
+    localStorage.removeItem(consentKey);
+    return null;
+  });
 
   const saveChoice = (accepted: boolean) => {
     localStorage.setItem(consentKey, accepted ? 'accepted' : 'declined');

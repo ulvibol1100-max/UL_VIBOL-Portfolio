@@ -21,6 +21,7 @@ export default function App() {
     const startTracking = () => {
       if (localStorage.getItem('analytics-consent') !== 'accepted') return;
       initAnalytics();
+      lastSection.current = 'home';
       observer?.disconnect();
       observer = new IntersectionObserver(
         (entries) => {

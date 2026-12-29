@@ -8,6 +8,7 @@ declare global {
 }
 
 let initialized = false;
+let initialPageViewSent = false;
 
 const loadAnalyticsScript = () => {
   if (document.querySelector(`script[data-ga-id="${GA_MEASUREMENT_ID}"]`)) return;
@@ -35,7 +36,10 @@ export const initAnalytics = () => {
     initialized = true;
   }
 
-  trackPageView('home');
+  if (!initialPageViewSent) {
+    initialPageViewSent = true;
+    trackPageView('home');
+  }
 };
 
 export const trackPageView = (sectionId: string) => {
